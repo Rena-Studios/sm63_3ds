@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "lang.h"
 #include "pause.h"
 #include "rooms.h"
 #include "anim.h"
@@ -285,6 +286,18 @@ void pauseClose(void)
 	sheet = NULL;
 }
 
+void pauseReload(void)
+{
+	if (!sheet)
+		return;
+	// the new pictures first: if there is no room for them, the old ones stay
+	C2D_SpriteSheet s = C2D_SpriteSheetLoad("romfs:/gfx/pause.t3x");
+	if (!s)
+		return;
+	C2D_SpriteSheetFree(sheet);
+	sheet = s;
+}
+
 
 // the nearest item in the direction pressed
 static int move(int c, float dx, float dy)
@@ -523,7 +536,7 @@ static void piece(int id, float x, float y, float s, float alpha)
 static void text(const char *s, float x, float y, float sc, u32 color, float wrap)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	u32 flags = C2D_WithColor | C2D_AlignCenter | (wrap > 0 ? C2D_WordWrap : 0);
 	u32 shadow = C2D_Color32(0, 0, 0, (color >> 24) * 3 / 4);
@@ -575,7 +588,7 @@ static void pieceClip(int id, float x, float y, float alpha)
 static void textLeft(const char *s, float x, float y, float sc, u32 color)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	C2D_DrawText(&t, C2D_WithColor, MENU_X(x), MENU_Y(y), 0.5f, sc, sc, color);
 }
@@ -592,17 +605,17 @@ static void debugDraw(void)
 	if (debugPage == DEBUG_CHEATS) {
 		text("Cheats: A changes, L/R/Left/Right pick, B back, X rooms", 0, -122, 0.5f, C2D_Color32(255, 220, 80, 255), 0);
 		char s[CH_LINES][64];
-		snprintf(s[CH_UNLOCK], 64, "Unlock Everything: %s", cheatCastleUnlock ? "On" : "Off");
-		snprintf(s[CH_SHINE], 64, "Shine Sprite < %d >: %s", cheatShine, game.star[cheatShine] ? "got" : "not got");
-		snprintf(s[CH_COIN], 64, "Star Coin < %d >: %s", cheatCoin, gameStarCoinGot(cheatCoin) ? "got" : "not got");
-		snprintf(s[CH_KEY1], 64, "Bowser's Key 1: %s", game.bowserKey1 ? "yes" : "no");
-		snprintf(s[CH_KEY2], 64, "Bowser's Key 2: %s", game.bowserKey2 ? "yes" : "no");
-		snprintf(s[CH_KEY3], 64, "Bowser's Key 3: %s", game.bowserKey3 ? "yes" : "no");
-		snprintf(s[CH_1UP], 64, "1-Up (lives: %d)", game.lives);
+		snprintf(s[CH_UNLOCK], 64, tr("Unlock Everything: %s"), cheatCastleUnlock ? tr("On") : tr("Off"));
+		snprintf(s[CH_SHINE], 64, tr("Shine Sprite < %d >: %s"), cheatShine, game.star[cheatShine] ? tr("got") : tr("not got"));
+		snprintf(s[CH_COIN], 64, tr("Star Coin < %d >: %s"), cheatCoin, gameStarCoinGot(cheatCoin) ? tr("got") : tr("not got"));
+		snprintf(s[CH_KEY1], 64, tr("Bowser's Key 1: %s"), game.bowserKey1 ? tr("yes") : tr("no"));
+		snprintf(s[CH_KEY2], 64, tr("Bowser's Key 2: %s"), game.bowserKey2 ? tr("yes") : tr("no"));
+		snprintf(s[CH_KEY3], 64, tr("Bowser's Key 3: %s"), game.bowserKey3 ? tr("yes") : tr("no"));
+		snprintf(s[CH_1UP], 64, tr("1-Up (lives: %d)"), game.lives);
 		for (int i = 0; i < CH_LINES; i++)
 			text(s[i], 0, -88 + i * 25, i == cheatSel ? 0.62f : 0.5f, i == cheatSel ? whiteC : grey, 0);
 		char tot[64];
-		snprintf(tot, sizeof(tot), "Shines: %d   Star Coins: %d   (saved with the game)", game.shines, game.starCoins);
+		snprintf(tot, sizeof(tot), tr("Shines: %d   Star Coins: %d   (saved with the game)"), game.shines, game.starCoins);
 		text(tot, 0, 100, 0.45f, grey, 0);
 		return;
 	}

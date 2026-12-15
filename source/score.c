@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <citro2d.h>
+#include "lang.h"
 #include "score.h"
 #include "anim.h"
 #include "game.h"
@@ -34,6 +35,14 @@ static bool loadSheet(void)
 	if (!textBuf)
 		textBuf = C2D_TextBufNew(512);
 	return sheet != NULL;
+}
+
+void scoreReload(void)
+{
+	// loaded again when next shown, in the language just picked (lang.h)
+	if (sheet)
+		C2D_SpriteSheetFree(sheet);
+	sheet = NULL;
 }
 
 void choiceInit(Choice *c, int n, int first, int gap, int step1, int step2)
@@ -130,7 +139,7 @@ static void text(const char *s, u32 flags, float x, float y, float pt, u8 r, u8 
 	if (alpha <= 0)
 		return;
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	float k = pt * PT * MENU_K;
 	u8 a = (u8)(fminf(alpha, 1) * 255);
@@ -310,7 +319,7 @@ void scoreDraw(void)
 			text(n, 0, -107, cy - 10.05f, 18, 255, 255, 0, a);
 			if (s.level != 0) {
 				// hi: the old record, the new one once "New Highscore!" is over
-				snprintf(n, sizeof(n), "Highscore:  %d", s.newHigh >= 74 ? s.coins : s.record);
+				snprintf(n, sizeof(n), tr("Highscore:  %d"), s.newHigh >= 74 ? s.coins : s.record);
 				text(n, 0, -10, cy - 10.05f, 18, 255, 255, 0, a);
 			}
 			if (s.newHigh) {

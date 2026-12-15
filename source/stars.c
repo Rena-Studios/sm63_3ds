@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "lang.h"
 #include "sfx.h"
 #include "stars.h"
 #include "bowser.h"
@@ -586,7 +587,7 @@ static void drawSilver(const Star *s, float x, float y)
 	char text[4];
 	snprintf(text, sizeof(text), "%d", s->number);
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, text);
+	C2D_TextParse(&t, textBuf, tr(text));
 	C2D_TextOptimize(&t);
 	for (int dx = -1; dx <= 1; dx++)
 		for (int dy = -1; dy <= 1; dy++)

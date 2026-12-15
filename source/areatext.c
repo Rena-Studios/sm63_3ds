@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <citro2d.h>
+#include "lang.h"
 #include "areatext.h"
 #include "game.h"
 #include "credits.h"
@@ -162,7 +163,7 @@ void areaTextDraw(float screenW)
 	if (!shown || frame == 0 || creditsActive())
 		return;
 	if (!buf)
-		buf = C2D_TextBufNew(128);
+		buf = C2D_TextBufNew(192);
 	// the band's _alpha, and the text's fade (for its blur)
 	float band = frame <= 9 ? (frame - 1) * 0.1f : frame <= 84 ? 1 : 1 - (frame - 84) * 0.1f;
 	float alpha = frame <= 9 ? frame / 9.0f : frame <= 83 ? 1 : (94 - frame) / 10.0f;
@@ -175,7 +176,7 @@ void areaTextDraw(float screenW)
 	C2D_DrawRectangle(cx + 150 - ramp, cy - 24, 0.5f, ramp, 48, red, clear, red, clear);
 	C2D_TextBufClear(buf);
 	C2D_Text t;
-	C2D_TextParse(&t, buf, text);
+	C2D_TextParse(&t, buf, tr(text));
 	C2D_TextOptimize(&t);
 	const float scale = 0.72f; // Arial 20 next to the HUD's 16 point at 0.6
 	float y = cy - 23.35f + 1;

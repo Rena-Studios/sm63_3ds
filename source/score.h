@@ -36,6 +36,8 @@ bool scoreActive(void);
 ScoreResult scoreUpdate(u32 down);
 void scoreDraw(void);
 void scoreExit(void);
+// the pictures are loaded again in the language just picked (lang.h)
+void scoreReload(void);
 
 // _root["RecordCoin" + level] (kept in highscores.bin, for every file)
 int scoreRecord(int level);

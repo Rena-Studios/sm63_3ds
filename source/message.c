@@ -6,6 +6,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include "lang.h"
 #include "message.h"
 #include "objects.h"
 #include "game.h"
@@ -67,7 +68,7 @@ void messageUpdate(u32 down)
 static void drawText(const char *s, u32 flags, float x, float y, float pt, u32 color, float wrap)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	float k = pt * PT * SCALE;
 	if (flags & C2D_WordWrap)

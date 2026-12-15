@@ -6,6 +6,7 @@
 // Clown Car wait for CinemaMessageFinished.
 #include <string.h>
 #include <citro2d.h>
+#include "lang.h"
 #include "cinema.h"
 #include "anim.h"
 #include "cinema_sprites.h"
@@ -55,7 +56,7 @@ void cinemaSetBox(int frame)
 
 void cinemaSay(const char *text)
 {
-	msg = text;
+	msg = tr(text);
 }
 
 bool cinemaReady(void)
@@ -119,15 +120,15 @@ void cinemaDraw(void)
 		drawBox(cinema_mz[mzFrame], x + 143.45f * k, y + 1 * k, 1.5f * k, a * bzAlpha / 100);
 	if (num <= 0 || !last)
 		return;
-	char str[260];
-	int len = strlen(last), n = num < len ? num : len;
+	char str[404];
+	int len = strlen(last), n = langCut(last, num < len ? num : len);
 	if (n > (int)sizeof(str) - 1)
 		n = sizeof(str) - 1;
 	memcpy(str, last, n);
 	str[n] = 0;
 	C2D_TextBufClear(textBuf);
 	C2D_Text text;
-	C2D_TextParse(&text, textBuf, str);
+	C2D_TextParse(&text, textBuf, tr(str));
 	C2D_TextOptimize(&text);
 	// Arial bold 15, white, with a black glow
 	float s = 15 * PT * k, wrap = 286.9f * k;

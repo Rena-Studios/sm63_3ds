@@ -4,6 +4,7 @@
 
 #include <citro2d.h>
 #include <string.h>
+#include "lang.h"
 #include "hints.h"
 #include "game.h"
 #include "world.h"
@@ -73,12 +74,12 @@ void hintsDraw(void)
 	if (!textHint)
 		return;
 	if (!textBuf)
-		textBuf = C2D_TextBufNew(128);
-	char s[128];
-	plainText(textHint, s, sizeof(s));
+		textBuf = C2D_TextBufNew(256);
+	char s[256];
+	plainText(tr(textHint), s, sizeof(s));
 	C2D_TextBufClear(textBuf);
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	// Arial 11, white with a black glow, at (6, 40.5) of the Stats Clip
 	const float k = 11 * 0.6f / 16;

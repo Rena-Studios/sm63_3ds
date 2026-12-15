@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "lang.h"
 #include "world.h"
 #include "params.h"
 #include "c13bg.h"
@@ -964,7 +965,7 @@ static void changeRoom(Mario *m, float *camX, float *camY)
 	if (next)
 		areaTextStartChar(); // StartChar, before the new room's BackGFX changes Starnamenum
 	if (!next) {
-		printf("\x1b[31mRoom %s isn't there yet\x1b[0m\n", warp->room);
+		cprintf("\x1b[31mRoom %s isn't there yet\x1b[0m\n", warp->room);
 		m->action = m->shownAction = ACT_NONE;
 		state = IDLE;
 		return;
@@ -1086,9 +1087,9 @@ static void changeRoom(Mario *m, float *camX, float *camY)
 	bool loaded = worldLoad(next, x, y);
 	areaTextRoom(loaded ? next : NULL);
 	if (!loaded)
-		printf("\x1b[31mCould not load room %s\x1b[0m\n", next->id);
+		cprintf("\x1b[31mCould not load room %s\x1b[0m\n", next->id);
 	if (missing)
-		printf("\x1b[31m%d tiles of %s missing\x1b[0m\n", missing, next->id);
+		cprintf("\x1b[31m%d tiles of %s missing\x1b[0m\n", missing, next->id);
 	if (newMusic)
 		powerupsReset(); // StartChar(..., resetmusic)
 	marioEnterRoom(m, x, y);

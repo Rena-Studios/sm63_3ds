@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "readahead.h"
+#include "lang.h" // langSheetPath: the Spanish atlas, when the game is in Spanish
 #include "tinfl.c"
 #define ZSTD_STATIC_LINKING_ONLY
 #include "zstd/zstd.h"
@@ -372,6 +373,7 @@ static void letGo(Slot *s)
 
 void aheadWant(const char *path, int prio)
 {
+	path = langSheetPath(path);
 	if (!started || !path || strlen(path) >= PATH_LEN)
 		return;
 	lockTake(&lock);
@@ -409,6 +411,7 @@ void aheadWant(const char *path, int prio)
 
 bool aheadReady(const char *path)
 {
+	path = langSheetPath(path);
 	if (!started)
 		return false;
 	lockTake(&lock);
@@ -420,6 +423,7 @@ bool aheadReady(const char *path)
 
 bool aheadTake(const char *path, void **data, size_t *size)
 {
+	path = langSheetPath(path);
 	if (!started)
 		return false;
 	for (;;) {
@@ -551,6 +555,7 @@ void aheadSheetFreed(const void *sheet)
 
 bool aheadLive(const char *path)
 {
+	path = langSheetPath(path);
 	for (int i = 0; i < LIVE; i++)
 		if (live[i].sheet && !strcmp(live[i].path, path))
 			return true;

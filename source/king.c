@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include "sfx.h"
 #include "king.h"
+#include "lang.h"
 #include "camera.h"
 #include "king_sprites.h"
 #include "shockwave.h"
@@ -531,16 +532,16 @@ bool kingFighting(void)
 const char *kingStatus(void)
 {
 	if (!k.present)
-		return game.kingBombDefeated ? "beaten" : "not in this room";
+		return tr(game.kingBombDefeated ? "beaten" : "not in this room");
 	if (!sheets[0] || !sheets[1])
 	{
 		static char buf[48];
-		snprintf(buf, sizeof buf, "\x1b[31mno gfx %d%d, %.1f MB\x1b[0m", sheets[0] != NULL, sheets[1] != NULL,
+		snprintf(buf, sizeof buf, tr("\x1b[31mno gfx %d%d, %.1f MB\x1b[0m"), sheets[0] != NULL, sheets[1] != NULL,
 		         loadFree / 1048576.0f);
 		return buf;
 	}
 	static const char *phases[] = { "waiting", "talking", "fighting", "dying", "gone" };
-	return phases[k.phase];
+	return tr(phases[k.phase]);
 }
 
 bool kingPosition(float *x, float *y)

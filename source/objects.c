@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "lang.h"
 #include "sfx.h"
 #include "objects.h"
 #include "params.h"
@@ -196,7 +197,7 @@ static void updateStarCoin(Object *o, Mario *m)
 			if (game.starCoins == 1)
 				snprintf(text, sizeof(text), "You have collected your First Star Coin!!");
 			else
-				snprintf(text, sizeof(text), "You have collected %d Star Coins.", game.starCoins);
+				snprintf(text, sizeof(text), tr("You have collected %d Star Coins."), game.starCoins);
 			messageShowStarCoin(text);
 		}
 	} else if (o->frame >= 2 && o->frame < 46) {
@@ -262,7 +263,7 @@ static void drawRedText(int n, float x, float y, float alpha)
 	char s[8];
 	C2D_Text text;
 	snprintf(s, sizeof(s), "%d", n);
-	C2D_TextParse(&text, textBuf, s);
+	C2D_TextParse(&text, textBuf, tr(s));
 	C2D_TextOptimize(&text);
 	const float scale = 0.6f;
 	u32 black = C2D_Color32(0, 0, 0, (u8)(alpha * 255));

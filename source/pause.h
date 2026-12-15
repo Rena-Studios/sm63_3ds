@@ -13,6 +13,8 @@ bool pauseLoad(void);
 bool pauseOpen(const Mario *m, bool inCastle);
 // frees the pictures (when the game quits)
 void pauseClose(void);
+// loads the pictures again (in the language just picked, lang.h), if they are
+void pauseReload(void);
 // once a frame: START or B close it; the pause menu can change the nozzle worn
 int pauseUpdate(u32 keysDown, Mario *m);
 void pauseDraw(const Mario *m);

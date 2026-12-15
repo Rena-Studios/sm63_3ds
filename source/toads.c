@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <citro2d.h>
+#include "lang.h"
 #include "toads.h"
 #include "camera.h"
 #include "game.h"
@@ -113,7 +114,7 @@ static C2D_TextBuf textBuf;
 
 // _root.ToadMessage and "Toad Message Clip" (_root.Stats.tm)
 static const char *toadMessage = "";
-static char shown[256];      // the message without its HTML tags
+static char shown[400];      // the message without its HTML tags
 static float tmAlpha, tmBzAlpha;
 static int tmNum, tmFrame;
 static const char *tmLast;
@@ -135,7 +136,7 @@ static void say(Toad *t, short mood, const char *text)
 
 static void sayHello(Toad *t)
 {
-	snprintf(t->buf[0], sizeof(t->buf[0]), "Hello, %s", game.luigi ? "Luigi" : "Mario"); // _root.CurrentPlayer
+	snprintf(t->buf[0], sizeof(t->buf[0]), tr("Hello, %s"), game.luigi ? "Luigi" : "Mario"); // _root.CurrentPlayer
 	say(t, TALK, t->buf[0]);
 }
 
@@ -261,7 +262,7 @@ static bool setup(Toad *t, const char *room, float x, float y)
 			}
 			toaddisp8 = TOP;
 			stars = 12;
-			snprintf(t->buf[0], sizeof(t->buf[0]), "So you say you've collected %d Shine Sprites already....", game.shines);
+			snprintf(t->buf[0], sizeof(t->buf[0]), tr("So you say you've collected %d Shine Sprites already...."), game.shines);
 			say(t, TALK, t->buf[0]);
 			say(t, CONFUSED, "O RLY?");
 			say(t, SHOCKED, ".....................NO WAI!!!");
@@ -360,14 +361,14 @@ static bool setup(Toad *t, const char *room, float x, float y)
 				return false; // this._y = 500
 			t->mood = SAD;
 			say(t, TALK, "Wow!  I'm really impressed...");
-			snprintf(t->buf[0], sizeof(t->buf[0]), "I can hardly believe that you've collected %d Shine Sprites already.", game.shines);
+			snprintf(t->buf[0], sizeof(t->buf[0]), tr("I can hardly believe that you've collected %d Shine Sprites already."), game.shines);
 			say(t, SHOCKED, t->buf[0]);
 			say(t, MAD, "I'd never be able to do that...");
 			say(t, SAD, "...I'm Jealous of you...");
 			sayF(t, MAD, "Why are you staring at me?!?!?!?", -1, HOOK_FLIP4);
 			sayF(t, CRAZY, "<b>Are you trying to annoy me?</b>", -1, HOOK_MARIO_NO);
 			sayF(t, SHOCKED, "..........................You know,", -1, HOOK_MARIO_STAND);
-			snprintf(t->buf[1], sizeof(t->buf[1]), "I once looked up to you, %s", game.luigi ? "Luigi" : "Mario"); // _root.CurrentPlayer
+			snprintf(t->buf[1], sizeof(t->buf[1]), tr("I once looked up to you, %s"), game.luigi ? "Luigi" : "Mario"); // _root.CurrentPlayer
 			say(t, SAD, t->buf[1]);
 			say(t, MAD, "I thought you were a nice person!!");
 			say(t, SAD, "And then you come here and Destroyed all my Dreams!");
@@ -480,7 +481,7 @@ static bool setup(Toad *t, const char *room, float x, float y)
 		say(t, TALK, ".....I keep pressing the UP button, but my character can't jump...");
 		say(t, CRAZY, "Why didn't Runouw (the developer) program me to be able to Jump?!?!");
 	} else if (strcmp(room, "8-E1-2-2") == 0) {
-		snprintf(t->buf[0], sizeof(t->buf[0]), "...Hello %s, How are you?", game.luigi ? "Luigi" : "Mario");
+		snprintf(t->buf[0], sizeof(t->buf[0]), tr("...Hello %s, How are you?"), game.luigi ? "Luigi" : "Mario");
 		say(t, TALK, t->buf[0]);
 		say(t, CONFUSED, "...What... What you say??");
 		say(t, SHOCKED, "...Huh?  You mean we are both standing 100's of feet off the ground on a floating cloud?!?!");
@@ -1376,7 +1377,7 @@ static void toadTick(Toad *t, Mario *m)
 			toadGone(t, m);
 			return;
 		}
-		toadMessage = msg->text;
+		toadMessage = tr(msg->text);
 		t->talking = true;
 		t->mood = msg->mood;
 		if (msg->walk >= 0)
@@ -1631,7 +1632,7 @@ void toadsDraw(float camX, float camY)
 static void drawText(const char *str, float x, float y, float alpha)
 {
 	C2D_Text text;
-	C2D_TextParse(&text, textBuf, str);
+	C2D_TextParse(&text, textBuf, tr(str));
 	C2D_TextOptimize(&text);
 	// Arial bold 15, #FFFFB3, with a black glow
 	float k = 15 * PT * SCALE, wrap = 286.9f * SCALE;
@@ -1658,9 +1659,9 @@ void toadsDrawMessage(void)
 	if (tmNum <= 0)
 		return;
 	// txt2: a 286.9 x 57.85 field at (-143.45, -28.9); short messages start on the second line
-	char str[260];
+	char str[404];
 	int len = strlen(shown);
-	int n = tmNum < len ? tmNum : len;
+	int n = langCut(shown, tmNum < len ? tmNum : len);
 	int pre = len < 40 ? 1 : 0;
 	if (pre)
 		str[0] = '\n';

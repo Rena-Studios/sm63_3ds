@@ -1,0 +1,11 @@
+--atlas -f rgba8888 -z none
+score/save.png
+score/save_hl.png
+score/nosave.png
+score/nosave_hl.png
+score/exit.png
+score/exit_hl.png
+score_es/save_txt.png
+score_es/nosave_txt.png
+score_es/exit_txt.png
+score/coin.png

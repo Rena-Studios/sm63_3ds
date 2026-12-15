@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "lang.h"
 #include "readahead.h"
 #include "movie.h"
 #include "anim.h"
@@ -614,7 +615,7 @@ static void events(void)
 
 static int msgLength(void)
 {
-	return msg ? (int)strlen(msg->text) : 0;
+	return msg ? (int)strlen(tr(msg->text)) : 0;
 }
 
 // the message box's onEnterFrame
@@ -784,7 +785,7 @@ static bool creditsNext(void)
 	chapter++;
 	msg = NULL;
 	if (!load(&creditsFilms[chapter])) {
-		printf("\x1b[31mCould not load a credits film\x1b[0m\n");
+		cprintf("\x1b[31mCould not load a credits film\x1b[0m\n");
 		return false;
 	}
 	creditsMusic();
@@ -798,7 +799,7 @@ static bool nextChapter(void)
 	if (chapter + 1 >= INTRO2_CHAPTERS)
 		return false;
 	if (!startChapter(chapter + 1)) {
-		printf("\x1b[31mCould not load a movie\x1b[0m\n");
+		cprintf("\x1b[31mCould not load a movie\x1b[0m\n");
 		return false;
 	}
 	return true;
@@ -1038,19 +1039,20 @@ static void drawMessage(void)
 	if (msgNum <= 0 || !msgLast)
 		return;
 	// txt2: a 286.9 x 57.85 field at (-143.45, -28.9); short messages start on the second line
-	char str[260];
-	int len = strlen(msgLast->text);
-	int n = msgNum < len ? msgNum : len;
+	char str[404];
+	const char *full = tr(msgLast->text);
+	int len = strlen(full);
+	int n = langCut(full, msgNum < len ? msgNum : len);
 	int pre = msgLast->b ? 1 : 0;
 	if (n > (int)sizeof(str) - 2)
 		n = sizeof(str) - 2;
 	if (pre)
 		str[0] = '\n';
-	memcpy(str + pre, msgLast->text, n);
+	memcpy(str + pre, full, n);
 	str[pre + n] = 0;
 	C2D_TextBufClear(textBuf);
 	C2D_Text text;
-	C2D_TextParse(&text, textBuf, str);
+	C2D_TextParse(&text, textBuf, tr(str));
 	C2D_TextOptimize(&text);
 	// Arial bold 15, white, with a black glow
 	float s = 15 * PT * k, wrap = 286.9f * k;
@@ -1085,7 +1087,7 @@ static void drawPortCredit(void)
 	float s = 13 * PT * MENU_K;
 	for (int i = 0; i < 2; i++) {
 		C2D_Text text;
-		C2D_TextParse(&text, textBuf, lines[i]);
+		C2D_TextParse(&text, textBuf, tr(lines[i]));
 		C2D_TextOptimize(&text);
 		float w;
 		C2D_TextGetDimensions(&text, s, s, &w, NULL);

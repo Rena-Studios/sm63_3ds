@@ -19,6 +19,8 @@
 #include "music.h"
 #include "sfx.h"
 #include "pause.h"
+#include "score.h"
+#include "lang.h"
 
 #define OPTIONS_PATH "sdmc:/3ds/sm63_3ds/options.bin"
 // the title movie: frames 0 to 339, then its end (" star appears", 1035 to 1103),
@@ -58,6 +60,8 @@ static int hlFile = -1;   // HL: the file picked, -1 for none
 static int storyFrame;    // 0 to 22: the side panel slides in while a file is picked
 static int panelFile;     // the file the panel was opened for, kept while it slides out
 static bool copying, deleting;
+// the language's row in Options (not in the original), under Mute Music's
+#define LANG_ROW_Y 5.0f
 // "Menu (Main Clip)", frame 1, also has two Xtra Buttons (red and green, 17.5
 // pixels square above the stage, out of sight) that set CurrentPlayer to "Mario"
 // or "Luigi": left out, Luigi comes from C-4's Luigi Door (main.c)
@@ -216,7 +220,7 @@ static void child(const Button *b, float bx, int id, float cx, float cy, float c
 static void text(const char *s, float x, float y, float scale, u32 color)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	u32 shadow = C2D_Color32(0, 0, 0, 200);
 	for (int i = 0; i < 4; i++)
@@ -230,16 +234,22 @@ static void say(const char *s)
 	messageTime = 96;
 }
 
-static void loadOptions(void)
+// options.bin: "Mute Music", then the language (lang.h; files from before it
+// have only the first byte: English)
+void menuLoadOptions(void)
 {
 	FILE *f = fopen(OPTIONS_PATH, "rb");
-	unsigned char mute = 0;
+	unsigned char opt[2] = { 0, LANG_EN };
 	if (f) {
-		if (fread(&mute, 1, 1, f) != 1)
-			mute = 0;
+		size_t n = fread(opt, 1, 2, f);
+		if (n < 1)
+			opt[0] = 0;
+		if (n < 2 || opt[1] >= LANG_COUNT)
+			opt[1] = LANG_EN;
 		fclose(f);
 	}
-	musicMute(mute);
+	musicMute(opt[0]);
+	gameLang = opt[1];
 }
 
 void menuSaveOptions(void)
@@ -249,8 +259,8 @@ void menuSaveOptions(void)
 	FILE *f = fopen(OPTIONS_PATH, "wb");
 	if (!f)
 		return;
-	unsigned char mute = musicMuted();
-	fwrite(&mute, 1, 1, f);
+	unsigned char opt[2] = { musicMuted(), (unsigned char)gameLang };
+	fwrite(opt, 1, 2, f);
 	fclose(f);
 }
 
@@ -318,7 +328,7 @@ bool menuOpen(bool title)
 	trans = TRANS_NONE;
 	if (!textBuf)
 		textBuf = C2D_TextBufNew(512);
-	loadOptions();
+	menuLoadOptions();
 	tick = fadeOut = 0;
 	result = -2;
 	message[0] = 0;
@@ -353,6 +363,27 @@ void menuClose(void)
 	if (creditsSheet)
 		C2D_SpriteSheetFree(creditsSheet);
 	titleSheet = titleStarSheet = menuSheet = transSheet = creditsSheet = NULL;
+}
+
+// Not in the original: the language (lang.h), only in the main menu's Options.
+// The pictures with writing are loaded again in the new language: the menus'
+// now, the pause menu's and the course scores' (loaded once for the game) too
+static void setLanguage(int lang)
+{
+	if (lang == gameLang)
+		return;
+	gameLang = lang;
+	menuSaveOptions();
+	consoleClear(); // the bottom screen's help is written again in the new language
+	// the new pictures first: if there is no room for them, the old ones stay
+	C2D_SpriteSheet s = C2D_SpriteSheetLoad("romfs:/gfx/menu.t3x");
+	if (s) {
+		if (menuSheet)
+			C2D_SpriteSheetFree(menuSheet);
+		menuSheet = s;
+	}
+	pauseReload();
+	scoreReload();
 }
 
 static void go(Scr s)
@@ -805,13 +836,20 @@ int menuUpdate(u32 down)
 		storyUpdate(down);
 		break;
 	case SCR_OPTIONS:
-		if (down & (KEY_UP | KEY_DOWN))
-			cursor ^= 1;
-		buttonUpdate(&backBtn, cursor == 1, 100, 125, 10, 100, 130);
+		// Mute Music, the language (not in the original), Back
+		if (down & KEY_UP)
+			cursor = cursor > 0 ? cursor - 1 : 2;
+		if (down & KEY_DOWN)
+			cursor = cursor < 2 ? cursor + 1 : 0;
+		buttonUpdate(&backBtn, cursor == 2, 100, 125, 10, 100, 130);
+		if (cursor == 1 && (down & (KEY_LEFT | KEY_RIGHT)))
+			setLanguage(gameLang == LANG_EN ? LANG_ES : LANG_EN);
 		if (down & KEY_A) {
 			if (cursor == 0) {
 				musicMute(!musicMuted());
 				menuSaveOptions();
+			} else if (cursor == 1) {
+				setLanguage(gameLang == LANG_EN ? LANG_ES : LANG_EN);
 			} else {
 				buttonPress(&backBtn);
 				go(SCR_MAIN);
@@ -880,7 +918,7 @@ static void drawFile(int i)
 static void textField(const char *s, float x, float y, float w, float scale, u32 color)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	float tw, th;
 	C2D_TextGetDimensions(&t, scale, scale, &tw, &th);
@@ -914,7 +952,7 @@ static void drawExtras(void)
 	// Songname (Arial bold 13, #5E8EFF) and Songinfo (Arial italic 12, white)
 	char name[64];
 	const TestSong *t = &testSongs[songNum - 1];
-	snprintf(name, sizeof(name), "%d: %s", songNum, t->name);
+	snprintf(name, sizeof(name), "%d: %s", songNum, tr(t->name));
 	textField(name, ST_X - 70.75f, ST_Y - 19.25f, 168.75f, 0.5f, C2D_Color32(0x5E, 0x8E, 0xFF, 255));
 	textField(t->info, ST_X - 120.85f, ST_Y + 5.25f, 216.35f, 0.45f, C2D_Color32(255, 255, 255, 255));
 }
@@ -994,7 +1032,7 @@ static void drawStory(void)
 		piece(MS_RED, 0, 0, 1, 0, a);
 		animFitStage(0);
 		char q[64];
-		snprintf(q, sizeof(q), "Are you sure you want to\nDelete File %c?", 'A' + hlFile);
+		snprintf(q, sizeof(q), tr("Are you sure you want to\nDelete File %c?"), 'A' + hlFile);
 		if (redAlpha >= 100) {
 			text(q, 200, 70, 0.8f, C2D_Color32(255, 255, 255, 255));
 			piece(MS_YES, yesBtn.X, yesBtn.y, yesBtn.xscale / 100, yesBtn.rot, 1);
@@ -1039,6 +1077,12 @@ void menuDraw(void)
 			piece(MS_MUTE_MUSIC, 0, -49.9f, s, 0, 1);
 			piece(MS_ON, 74.75f * s, -49.9f - 10.1f * s, s, 0, musicMuted() ? 1 : 0.3f);
 			piece(MS_OFF, 75.7f * s, -49.9f + 8.05f * s, s, 0, musicMuted() ? 0.3f : 1);
+			// the language, under it: its button, and the two languages on its
+			// right like ON and OFF (the one picked lit)
+			float ls = cursor == 1 ? 1.05f + 0.03f * sinf(tick / 5.0f) : 1;
+			piece(MS_LANG, 0, LANG_ROW_Y, ls, 0, 1);
+			piece(MS_LANG_EN, 66 * ls, LANG_ROW_Y - 10.1f * ls, ls, 0, gameLang == LANG_EN ? 1 : 0.3f);
+			piece(MS_LANG_ES, 66 * ls, LANG_ROW_Y + 8.05f * ls, ls, 0, gameLang == LANG_ES ? 1 : 0.3f);
 			piece(MS_BACK, backBtn.X, backBtn.y, backBtn.xscale / 100, backBtn.rot, 1);
 			C2D_ViewReset();
 		} else if (scr == SCR_EXTRAS) {

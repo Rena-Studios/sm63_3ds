@@ -14,7 +14,8 @@ void menuClose(void);
 // has faded out, -1 to quit, else -2
 int menuUpdate(u32 keysDown);
 void menuDraw(void);
-// "Mute Music", kept on the SD card
+// "Mute Music" and the language (lang.h), kept on the SD card
+void menuLoadOptions(void);
 void menuSaveOptions(void);
 
 #endif

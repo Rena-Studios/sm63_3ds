@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "lang.h"
 #include "hud.h"
 #include "hud_sprites.h"
 #include "coins.h"
@@ -267,7 +268,7 @@ static void waterSide(float ox, float oy, float x0, float y0, float x1, float y1
 static void drawText(const char *s, u32 flags, float x, float y, float scale, u32 color)
 {
 	C2D_Text text;
-	C2D_TextParse(&text, textBuf, s);
+	C2D_TextParse(&text, textBuf, tr(s));
 	C2D_TextOptimize(&text);
 	C2D_DrawText(&text, flags | C2D_WithColor, x, y, 0.5f, scale, scale, color);
 }
@@ -344,7 +345,7 @@ static void drawLives(float screenW)
 static void outlinedText(const char *s, float x, float y)
 {
 	C2D_Text text;
-	C2D_TextParse(&text, textBuf, s);
+	C2D_TextParse(&text, textBuf, tr(s));
 	C2D_TextOptimize(&text);
 	const float scale = 0.45f;
 	u32 black = C2D_Color32(0, 0, 0, 255);

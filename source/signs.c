@@ -12,6 +12,7 @@
 
 #include <math.h>
 #include <string.h>
+#include "lang.h"
 #include "signs.h"
 #include "world.h"
 #include "camera.h"
@@ -45,7 +46,7 @@ static C2D_TextBuf textBuf;
 // "Message Pop-up Clip" or "Message Picture Clip", whichever the sign uses
 static int popupFrame = 10;  // 10: closed
 static const Sign *popupSign;
-static char popupText[512];
+static char popupText[1024]; // (the Spanish texts are longer: lang.h)
 static int popupTick;        // since the picture opened: its clips play
 
 static C2D_SpriteSheet pictureSheets[PICTURE_SHEETS];
@@ -201,7 +202,7 @@ static void openPopup(const Sign *s)
 	const char *t = s->text;
 	if (game.luigi && !strcmp(t, "The Invisible Cap turns Mario invisible, so he can travel through certain walls."))
 		t = "The Invisible Cap turns Luigi invisible, so he can travel through certain walls.";
-	plainText(t, popupText, sizeof(popupText));
+	plainText(tr(t), popupText, sizeof(popupText));
 }
 
 // _root.PlayMessage(): the message box, opened by a cutscene
@@ -367,7 +368,7 @@ void signsDraw(float camX, float camY)
 static void drawText(const char *str, float x, float y, float pt, u32 color, float wrap)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, str);
+	C2D_TextParse(&t, textBuf, tr(str));
 	C2D_TextOptimize(&t);
 	float k = pt * PT * SCALE;
 	C2D_DrawText(&t, C2D_WithColor | C2D_AlignCenter | C2D_WordWrap, x, y, 0.5f, k, k, color, wrap);

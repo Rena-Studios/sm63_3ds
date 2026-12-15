@@ -13,6 +13,7 @@
 #include <string.h>
 #include <citro2d.h>
 #include "readahead.h"
+#include "lang.h"
 
 C2D_SpriteSheet __real_C2D_SpriteSheetLoad(const char *path);
 C2D_SpriteSheet __wrap_C2D_SpriteSheetLoad(const char *path);
@@ -34,6 +35,7 @@ static bool packed(const char *path)
 
 C2D_SpriteSheet __wrap_C2D_SpriteSheetLoad(const char *path)
 {
+	path = langSheetPath(path); // the Spanish atlas, if it has one (lang.h)
 	void *data;
 	size_t size;
 	C2D_SpriteSheet s = NULL;

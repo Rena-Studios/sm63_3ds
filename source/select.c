@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include "lang.h"
 #include "select.h"
 #include "sfx.h"
 #include "game.h"
@@ -250,7 +251,7 @@ static void plainBox(float x, float y, float s, bool none)
 static void text(const char *s, u32 flags, float x, float y, float scale, u32 color, float wrap)
 {
 	C2D_Text t;
-	C2D_TextParse(&t, textBuf, s);
+	C2D_TextParse(&t, textBuf, tr(s));
 	C2D_TextOptimize(&t);
 	u32 shadow = C2D_Color32(0, 0, 0, 160);
 	if (flags & C2D_WordWrap) {
@@ -302,9 +303,9 @@ void selectDraw(C2D_SpriteSheet marioSheet)
 	// StarCoin[50 ...], but the mini courses' are numbered from 43 (StarCoinNum of their
 	// rooms: 43-45 Sinking Sand Land, 46-48 Wet-Dry World, 49-51 Tick Tock Clock): those are counted
 	if (first < 50)
-		snprintf(info, sizeof(info), "Shines: %d/%d    Star Coins: %d/6", got, count, gameStarCoinsIn(first / COURSE_STARS * 6 + 1, 6));
+		snprintf(info, sizeof(info), tr("Shines: %d/%d    Star Coins: %d/6"), got, count, gameStarCoinsIn(first / COURSE_STARS * 6 + 1, 6));
 	else
-		snprintf(info, sizeof(info), "Shines: %d/%d    Star Coins: %d/3", got, count, gameStarCoinsIn(43 + (level - 9) * 3, 3));
+		snprintf(info, sizeof(info), tr("Shines: %d/%d    Star Coins: %d/3"), got, count, gameStarCoinsIn(43 + (level - 9) * 3, 3));
 	text(info, C2D_AlignCenter, 96, 200, 0.42f, infoColor, 0);
 	text(withNozzles ? "X: start with the nozzles\nfound here" : "X: start without\nany nozzle", C2D_AlignCenter, 96, 214, 0.36f, dim, 0);
 
