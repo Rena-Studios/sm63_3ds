@@ -1,5 +1,5 @@
 // Plays a film of movie.c: M=<Movie> ./mov <ticks> [L every n ticks] ; prints the
-// frame reached; SHOTS=<tick,...> draws those ticks to /tmp/mov_<tick>.ppm
+// frame reached; SHOTS=<tick,...> draws those ticks to /tmp/mov_<tick>.ppm; LNG=1 to 4: another language (lang.h)
 #include <citro2d.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,12 +7,14 @@
 #include "game.h"
 #include "hud.h"
 #include "movie.h"
+#include "lang.h"
 #include "objects.h"
 #include "shot.h"
 
 int main(int argc, char **argv)
 {
 	int m = atoi(getenv("M")), n = atoi(argv[1]), every = argc > 2 ? atoi(argv[2]) : 0;
+	gameLang = getenv("LNG") ? atoi(getenv("LNG")) : 0;
 	gameInit();
 	hudInit();
 	if (!movieOpen(m)) {

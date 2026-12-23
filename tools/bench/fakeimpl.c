@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "lang.h"
 #include "movie.h"
 #include "music.h"
 #include "readahead.h"
@@ -54,6 +55,7 @@ static bool pngSize(const char *path, int *w, int *h)
 
 C2D_SpriteSheet C2D_SpriteSheetLoad(const char *path)
 {
+	path = langSheetPath(path); // as sheetload.c does
 	const char *n = strstr(path, "gfx/");
 	if (!n)
 		return NULL;
