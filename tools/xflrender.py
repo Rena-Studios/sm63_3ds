@@ -68,7 +68,10 @@ class XFL:
                 img = cairo.ImageSurface.create_from_png(p)
                 # a few exported PNGs came out empty (the castle's roof tile):
                 # read the bitmap from Flash's own data instead
-                if self.dats.get(name) and os.path.exists(self.dats[name]) and not any(img.get_data()[3::4]):
+                if self.dats.get(name) and not any(img.get_data()[3::4]):
+                    # without it the picture would be left out, and nobody told
+                    if not os.path.exists(self.dats[name]):
+                        raise SystemExit('%s is empty and %s is not there: get the whole bin/ of the original' % (p, self.dats[name]))
                     img = read_dat(self.dats[name]) or img
                 self.imgcache[name] = img
             else:
