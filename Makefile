@@ -41,7 +41,7 @@ APP_TITLE	:=	Super Mario 63 3DS
 APP_DESCRIPTION	:=	A port of Runouw's Super Mario 63
 APP_AUTHOR	:=	Renalee5
 # shown on the title's bottom screen, with the commit it was built from
-APP_VERSION	:=	1.2.0
+APP_VERSION	:=	1.2.1
 BUILD_COMMIT	:=	$(shell git rev-parse --short HEAD 2>/dev/null)
 ICON		:=	icon.png
 GRAPHICS	:=	gfx
