@@ -38,16 +38,19 @@ jobs:
       # makerom's Linux build needs a newer glibc than the container's: built here
       - name: CIA
         continue-on-error: true
+        env:
+          # without it GitHub's API often refuses the runner (rate limit): no .cia
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/ciatools && cd /tmp/ciatools
-          tag=$(curl -s https://api.github.com/repos/3DSGuy/Project_CTR/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+          tag=$(curl -s --retry 5 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/3DSGuy/Project_CTR/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
           git clone -q --depth 1 --branch "$tag" https://github.com/3DSGuy/Project_CTR ctr
           # makerom 0.19.0: version.h's VER_MINOR (19) hides the index of the same name in
           # user_settings.c, so the title's minor version was lost (always 1.0.0 in FBI)
           sed -i 's/VER_MAJOR/OWN_MAJOR/; s/VER_MINOR/OWN_MINOR/; s/VER_PATCH/OWN_PATCH/' ctr/makerom/src/version.h
           sed -i '/APP_NAME, VER_MAJOR/s/VER_MAJOR, VER_MINOR, VER_PATCH/OWN_MAJOR, OWN_MINOR, OWN_PATCH/' ctr/makerom/src/user_settings.c
           (make -C ctr/makerom deps && make -C ctr/makerom program) >/dev/null 2>&1
-          url=$(curl -s https://api.github.com/repos/Epicpkmn11/bannertool/releases/latest | grep -o 'https://[^"]*bannertool[^"]*\.zip' | head -1)
+          url=$(curl -s --retry 5 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Epicpkmn11/bannertool/releases/latest | grep -o 'https://[^"]*bannertool[^"]*\.zip' | head -1)
           curl -sL -o bannertool.zip "$url" && unzip -qo bannertool.zip -d bannertool
           mkdir -p bin
           cp "$(find ctr/makerom -type f -name makerom -perm -u+x | head -1)" bin/
