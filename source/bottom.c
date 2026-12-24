@@ -1,5 +1,5 @@
 // The bottom screen (bottom.h). Not in the original: made after Renalee5's
-// drawings (claude/hud-ecran-bas-spec.md), with the pictures of the menus and
+// drawings, with the pictures of the menus and
 // the pause menu (tools/export_bottom.py, gfx/lowhud.t3s).
 //
 // The console (consoleInit) writes to the screen's framebuffer in RGB565, with
