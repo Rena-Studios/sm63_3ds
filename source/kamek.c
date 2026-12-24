@@ -1143,6 +1143,11 @@ static void gbStomped(void) // SompedFunction()
 	if (gb.inv)
 		return;
 	if (gb.hp < 3) {
+		// port: stomped again as the hurt clip ends, it is still on that frame, so
+		// gotoAndStop(4) doesn't start the clip again and it would stay there for good, as in
+		// the original's code
+		if (gb.shown == 4 && gb.sub == GBHURT_FRAMES - 1)
+			gbShow(0);
 		gb.action = GB_STOMPED;
 		gb.frame = 4;
 	} else {
