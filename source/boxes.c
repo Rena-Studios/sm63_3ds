@@ -44,6 +44,7 @@ typedef struct {
 	int kind;            // what's inside: an index of kinds[] (setContents), -1 for none
 } Box;
 static C2D_SpriteSheet fxSheet; // boxfx.t3x: the boxes other than the wooden one
+static bool fxWanted;           // the room has some
 
 static Box boxes[MAX_BOXES];
 static int boxCount;
@@ -113,8 +114,10 @@ bool boxesInit(const Room *room)
 		setContents(b, stuff);
 		b->blocknum = (int)paramNum(e->text, "blocknum", 1);
 		b->reappear = !paramIs(e->text, "reappear", "false", false);
-		if (b->blocknum != 1 && !fxSheet)
+		if (b->blocknum != 1 && !fxWanted) {
+			fxWanted = true;
 			fxSheet = C2D_SpriteSheetLoad("romfs:/gfx/boxfx.t3x");
+		}
 		placeSolid(b);
 	}
 	return true;
@@ -125,6 +128,7 @@ void boxesExit(void)
 	if (fxSheet)
 		C2D_SpriteSheetFree(fxSheet);
 	fxSheet = NULL;
+	fxWanted = false;
 	for (int i = 0; i < boxCount; i++)
 		colRemoveRect(boxes[i].solid);
 	boxCount = 0;
@@ -193,6 +197,10 @@ static void makeCoins(Box *b, int n)
 void boxesUpdate(Mario *m, float camX, float camY)
 {
 	spin++;
+	// it didn't load with the room (no memory left just then): the boxes would
+	// stay invisible until the next visit
+	if (fxWanted && !fxSheet && spin % 32 == 0)
+		fxSheet = C2D_SpriteSheetLoad("romfs:/gfx/boxfx.t3x");
 	for (int i = 0; i < boxCount; i++) {
 		Box *b = &boxes[i];
 		if (b->frame == IDLE) {
