@@ -9,6 +9,7 @@ typedef s32 Result; typedef u32 Handle;
 enum { MEMREGION_APPLICATION = 1 };
 u32 osGetMemRegionSize(int);
 u32 linearSpaceFree(void);
+void *linearAlloc(size_t); void linearFree(void *);
 enum { GPU_NEAREST = 0, GPU_LINEAR = 1 };
 void C3D_TexSetFilter(void *, int, int);
 enum { GSP_BGR8_OES = 1, GSP_RGBA8_OES = 0, GPU_CLAMP_TO_EDGE = 0, GPU_REPEAT = 2 };

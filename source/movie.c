@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log.h"
 #include "lang.h"
 #include "readahead.h"
 #include "controls.h"
@@ -494,6 +495,9 @@ static bool startChapter(int c)
 
 bool movieOpen(Movie m)
 {
+	static const char *const names[] = { "intro", "intro 2", "Kamek", "Bowser 3", "ending", "credits 1",
+	                                     "credits' names", "credits 2", "Bowser 2", "disclaimer" };
+	logLine("> film: %s", names[m]);
 	which = m;
 	over = false;
 	msg = msgLast = NULL;

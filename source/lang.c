@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log.h"
 #include "lang.h"
 
 int gameLang = LANG_EN;
@@ -60,6 +61,14 @@ int cprintf(const char *fmt, ...)
 	va_start(a, fmt);
 	int n = vsnprintf(buf, sizeof(buf), tr(fmt), a);
 	va_end(a);
+	if (!strncmp(fmt, "\x1b[31m", 5)) { // an error, in English for the log
+		char en[256];
+		va_start(a, fmt);
+		vsnprintf(en, sizeof(en), fmt + 5, a);
+		va_end(a);
+		en[strcspn(en, "\x1b\n")] = 0;
+		logError("%s", en);
+	}
 	size_t j = 0;
 	for (size_t i = 0; buf[i] && j < sizeof(out) - 2;) {
 		unsigned char c = (unsigned char)buf[i];

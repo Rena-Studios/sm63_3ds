@@ -41,7 +41,7 @@ APP_TITLE	:=	Super Mario 63 3DS
 APP_DESCRIPTION	:=	A port of Runouw's Super Mario 63
 APP_AUTHOR	:=	Renalee5
 # shown on the title's bottom screen, with the commit it was built from
-APP_VERSION	:=	1.2.1
+APP_VERSION	:=	1.2.2
 BUILD_COMMIT	:=	$(shell git rev-parse --short HEAD 2>/dev/null)
 ICON		:=	icon.png
 GRAPHICS	:=	gfx
@@ -63,7 +63,7 @@ CFLAGS	+=	$(INCLUDE) -D__3DS__ -DAPP_VERSION=\"$(APP_VERSION)\" -DBUILD_COMMIT=\
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--wrap=C2D_SpriteSheetLoad -Wl,--wrap=C2D_SpriteSheetFree
+LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--wrap=C2D_SpriteSheetLoad -Wl,--wrap=C2D_SpriteSheetFree -Wl,--wrap=C3D_FrameBegin
 
 LIBS	:= -lcitro2d -lcitro3d -lctru -lm
 

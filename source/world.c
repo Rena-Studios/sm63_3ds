@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "log.h"
 #include "lang.h"
 #include "world.h"
 #include "params.h"
@@ -686,6 +687,7 @@ const int *worldLoadTimes(void)
 
 bool worldLoad(const Room *r, float x, float y)
 {
+	logRoomLoading(r->id);
 	u64 t0 = osGetTime();
 	courseX = nextCourseX;
 	courseY = nextCourseY;
@@ -739,7 +741,14 @@ bool worldLoad(const Room *r, float x, float y)
 		C2D_SpriteSheetFree(pipeSheet);
 		pipeSheet = NULL;
 	}
-	ok = startObjects() && ok && levelOk;
+	if (!ok)
+		logError("%s: no collision mask", r->id);
+	if (!startObjects()) {
+		logError("%s: some of its objects didn't load", r->id);
+		ok = false;
+	}
+	if (!levelOk)
+		ok = false;
 	if (!early)
 		ok = bowserReload() && ok;
 	marioLoadPlayer();
@@ -750,6 +759,7 @@ bool worldLoad(const Room *r, float x, float y)
 	loadMs[1] = t2 - t1;
 	loadMs[2] = t3 - t2;
 	loadMs[3] = t4 - t3;
+	logRoomLoaded(r->id, loadMs, missing);
 	return ok;
 }
 

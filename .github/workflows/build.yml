@@ -77,6 +77,16 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      # the names behind a crash's addresses (tools/crashlog.py)
+      - name: Upload .elf
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm63_3ds-elf
+          path: sm63_3ds.elf
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: Release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2

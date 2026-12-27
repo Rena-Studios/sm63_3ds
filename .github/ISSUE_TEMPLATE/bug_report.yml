@@ -44,6 +44,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: log
+    attributes:
+      label: crashlog.txt
+      description: From v1.2.2 on, drop /3ds/sm63_3ds/crashlog.txt from your SD card here. It says how the game ran, what didn't load and where it crashed
+  - type: textarea
     id: media
     attributes:
       label: Screenshots or video

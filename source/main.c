@@ -84,6 +84,7 @@
 #include "controls.h"
 #include "lang.h"
 #include "bottom.h"
+#include "log.h"
 
 #define SCREEN_W 400
 #define SCREEN_H 240
@@ -444,6 +445,7 @@ int main(void)
 	// New 3DS: 804 MHz and the L2 cache (nothing on an Old 3DS)
 	osSetSpeedupEnable(true);
 	romfsInit();
+	logInit();
 	bool sound = musicInit();
 	if (sound)
 		sfxInit();
@@ -482,6 +484,8 @@ int main(void)
 	if (!pauseLoad())
 		cprintf("\x1b[31mCould not load the pause menu\x1b[0m\n");
 	if (!sound)
+		logLine("no sound");
+	if (!sound)
 		cprintf("No sound (is sdmc:/3ds/dspfirm.cdc there?)\n");
 
 	// the start of the original: the preloader (the root's frame 0), the disclaimer and
@@ -515,6 +519,8 @@ int main(void)
 		u64 now = svcGetSystemTick();
 		float frameTime = (float)(now - lastTick) / SYSCLOCK_ARM11;
 		lastTick = now;
+		static const char *const places[] = { "menus", "film", "star select", "", "start", "level editor" };
+		logFrame(frameTime, screen == SCREEN_PLAY ? (worldRoom() ? worldRoom()->id : "-") : places[screen], mario.x, mario.y);
 		const float frameTicks = fminf(frameTime, MAX_FRAME_TIME) * TICKS_PER_SECOND;
 		hidScanInput();
 		u32 down = hidKeysDown();
@@ -1829,6 +1835,7 @@ int main(void)
 		dbgLine("Read ahead: %d ready %d not  %.1f MB", aheadHits, aheadMisses, aheadHeld / 1048576.0f);
 	}
 
+	logExit();
 	menuClose();
 	pauseClose();
 	if (marioSheet)

@@ -36,6 +36,11 @@ void gfxSetDoubleBuffering(int a, bool b) { }
 void C2D_TargetClear(C3D_RenderTarget *t, u32 c) { }
 void C2D_SceneBegin(C3D_RenderTarget *t) { }
 void svcSleepThread(s64 n) { }
+u32 __ctru_heap_size = 12 << 20, __ctru_linear_heap_size = 40 << 20;
+__attribute__((weak)) void *linearAlloc(size_t n) { return n < 3 << 20 ? malloc(n) : NULL; }
+void linearFree(void *p) { free(p); }
+__attribute__((weak)) float C3D_GetProcessingTime(void) { return 4; }
+__attribute__((weak)) float C3D_GetDrawingTime(void) { return 6; }
 u64 svcGetSystemTick(void) { return osGetTime() * (SYSCLOCK_ARM11 / 1000); }
 
 // a .png's size, from its header

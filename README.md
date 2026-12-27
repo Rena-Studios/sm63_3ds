@@ -52,7 +52,7 @@ In Extras, or behind the 5 Star Coin door in the castle. It opens with 5 Star Co
 
 ## Bug reports
 
-Found a bug, or something that doesn't play like the original? Open an issue on the [Issues](../../issues) page, with your console, the version shown on the bottom screen, where it happened and a photo if you can.
+Found a bug, or something that doesn't play like the original? Open an issue on the [Issues](../../issues) page, with your console, the version shown on the bottom screen, where it happened and a photo if you can. Please add `/3ds/sm63_3ds/crashlog.txt` from your SD card: it says how the game ran, what didn't load and where it crashed (no personal data).
 
 ## Building
 

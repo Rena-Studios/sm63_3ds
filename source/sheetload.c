@@ -14,6 +14,7 @@
 #include <citro2d.h>
 #include "readahead.h"
 #include "lang.h"
+#include "log.h"
 
 C2D_SpriteSheet __real_C2D_SpriteSheetLoad(const char *path);
 C2D_SpriteSheet __wrap_C2D_SpriteSheetLoad(const char *path);
@@ -33,18 +34,38 @@ static bool packed(const char *path)
 	return z;
 }
 
+static size_t fileSize(const char *path)
+{
+	FILE *f = fopen(path, "rb");
+	if (!f)
+		return 0;
+	fseek(f, 0, SEEK_END);
+	long n = ftell(f);
+	fclose(f);
+	return n > 0 ? n : 0;
+}
+
 C2D_SpriteSheet __wrap_C2D_SpriteSheetLoad(const char *path)
 {
 	path = langSheetPath(path); // the Spanish atlas, if it has one (lang.h)
+	u64 t0 = svcGetSystemTick();
 	void *data;
-	size_t size;
+	size_t size = 0;
 	C2D_SpriteSheet s = NULL;
-	if (aheadTake(path, &data, &size) || (packed(path) && aheadRead(path, &data, &size))) {
+	LogLoad result = LOG_NO_TEXTURE;
+	bool ahead = aheadTake(path, &data, &size), zipped = !ahead && packed(path);
+	if (ahead || (zipped && aheadRead(path, &data, &size))) {
 		s = C2D_SpriteSheetLoadFromMem(data, size);
 		free(data);
+	} else if (zipped) {
+		result = LOG_NO_HEAP;
 	} else {
 		s = __real_C2D_SpriteSheetLoad(path);
 	}
+	if (!s && !size)
+		size = fileSize(path);
+	logPicture(path, s ? LOG_LOADED : size ? result : LOG_NO_FILE,
+	           (float)(svcGetSystemTick() - t0) / (SYSCLOCK_ARM11 / 1000.0f), ahead, size);
 	aheadSheetLoaded(s, path);
 	return s;
 }
