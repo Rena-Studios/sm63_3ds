@@ -524,6 +524,9 @@ int main(void)
 		const float frameTicks = fminf(frameTime, MAX_FRAME_TIME) * TICKS_PER_SECOND;
 		hidScanInput();
 		u32 down = hidKeysDown();
+		// TEST BUILD ONLY: Y and SELECT crash the game
+		if ((hidKeysHeld() & (KEY_Y | KEY_SELECT)) == (KEY_Y | KEY_SELECT))
+			*(volatile int *)0x10 = 1;
 
 		if (screen != SCREEN_PLAY) {
 			ambientSilence(); // the room's ambient sounds (ambient.c) stop with it
