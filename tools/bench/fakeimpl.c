@@ -61,6 +61,13 @@ static bool pngSize(const char *path, int *w, int *h)
 C2D_SpriteSheet C2D_SpriteSheetLoad(const char *path)
 {
 	path = langSheetPath(path); // as sheetload.c does
+	// FAILONCE=boxfx: that one's first load fails, as without memory
+	static bool failed;
+	const char *once = getenv("FAILONCE");
+	if (once && !failed && strstr(path, once)) {
+		failed = true;
+		return NULL;
+	}
 	const char *n = strstr(path, "gfx/");
 	if (!n)
 		return NULL;
